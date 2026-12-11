@@ -4,22 +4,24 @@ import { getShadowColor } from '@lib/theme/contrast'
 import { Theme } from '@lib/theme/ThemeManager'
 
 export const useChatBubbleStyle = (isUser = false): ViewStyle => {
-    const { color, borderRadius } = Theme.useTheme()
+    const { color } = Theme.useTheme()
     const bubble = isUser ? color.chat.user : color.chat.character
+    const isDark = color.mode === 'dark'
     return {
         backgroundColor: bubble.background,
         borderColor: bubble.border,
         borderWidth: 1,
-        minHeight: 40,
-        borderRadius: borderRadius.m,
+        minHeight: 42,
+        borderRadius: 18,
+        paddingVertical: 2,
         shadowColor: getShadowColor(color.shadow),
         boxShadow: [
             {
-                offsetX: 1,
-                offsetY: 1,
-                spreadDistance: 2,
-                color: getShadowColor(color.shadow),
-                blurRadius: 4,
+                offsetX: 0,
+                offsetY: 4,
+                spreadDistance: 0,
+                color: isDark ? 'rgba(0, 0, 0, 0.32)' : 'rgba(15, 23, 42, 0.06)',
+                blurRadius: 12,
             },
         ],
     }

@@ -12,8 +12,6 @@ import { Chats } from '@lib/state/chat'
 import { useSummaryPanelState } from '@lib/summaries/panelState'
 import { Theme } from '@lib/theme/ThemeManager'
 
-import { useAuthorNoteState } from '../AuthorNote'
-
 type ChatOptionsProps = {
     disabled: boolean
 }
@@ -24,7 +22,6 @@ const ChatOptions: React.FC<ChatOptionsProps> = ({ disabled }) => {
     const styles = useStyles()
     // The percentage-based graph follows the action rows instead of sizing the menu.
     const [optionsWidth, setOptionsWidth] = useState(0)
-    const { ref } = useAuthorNoteState()
     const chatId = Chats.useChatState((state) => state.id)
     const openSummaries = useSummaryPanelState((state) => state.open)
     const setShow = Drawer.useDrawerStore((state) => state.setShow)
@@ -58,10 +55,10 @@ const ChatOptions: React.FC<ChatOptionsProps> = ({ disabled }) => {
                         closeOnPress={false}
                         onPress={(close) => {
                             close()
-                            router.back()
+                            router.push('/models')
                         }}
-                        label={t('chat.input.actions.mainMenu')}
-                        icon="left"
+                        label="切换模型与视觉"
+                        icon="branches"
                     />
                     <ContextMenu.Button
                         label={t('summary.title')}
@@ -73,26 +70,10 @@ const ChatOptions: React.FC<ChatOptionsProps> = ({ disabled }) => {
                     />
                     <ContextMenu.Button
                         onPress={() => {
-                            ref?.current?.open()
-                        }}
-                        label={t('chat.input.actions.authorNotes')}
-                        icon="paper-clip"
-                    />
-                    <ContextMenu.Button
-                        closeOnPress={false}
-                        onPress={(close) => {
-                            close()
-                            router.push('/characterEditor')
-                        }}
-                        label={t('chat.input.actions.editCharacter')}
-                        icon="edit"
-                    />
-                    <ContextMenu.Button
-                        onPress={() => {
                             setShowChat(true)
                         }}
                         label={t('chat.input.actions.chatHistory')}
-                        icon="paper-clip"
+                        icon="message"
                     />
                 </View>
             </ContextMenu.Body>

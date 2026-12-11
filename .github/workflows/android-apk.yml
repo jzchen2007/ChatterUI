@@ -1,0 +1,96 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "**/README.md"
+      - "docs/**"
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Expo Prebuild Android
+        env:
+          APP_VARIANT: production
+          EXPO_PUBLIC_DISTRIBUTION: direct
+          NODE_ENV: production
+        run: npx expo prebuild --clean --platform android
+
+      - name: Ensure release APK signing config
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          import re
+          for name in ("android/app/build.gradle", "android/app/build.gradle.kts"):
+              p = Path(name)
+              if not p.exists():
+                  continue
+              txt = p.read_text(encoding="utf-8")
+              print(f"Found {name}")
+              if "signingConfigs.debug" in txt and "release" in txt:
+                  print("Debug signingConfig reference present")
+              elif "release {" in txt:
+                  txt = re.sub(
+                      r"(release\s*\{)",
+                      r"\1\n            signingConfig signingConfigs.debug",
+                      txt,
+                      count=1,
+                  )
+                  p.write_text(txt, encoding="utf-8")
+                  print(f"Patched {name} release signingConfig -> debug")
+          EOF
+
+      - name: Build arm64-v8a Release APK
+        env:
+          APP_VARIANT: production
+          EXPO_PUBLIC_DISTRIBUTION: direct
+          NODE_ENV: production
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+
+      - name: Locate APK
+        id: apk
+        run: |
+          APK_PATH=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Built APK: $APK_PATH"
+          ls -lh "$APK_PATH"
+          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiquidChat-arm64-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 14

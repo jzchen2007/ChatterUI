@@ -1,7 +1,7 @@
 import AntDesign from '@react-native-vector-icons/ant-design/static'
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
 import { SplashScreen, Stack } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
@@ -12,8 +12,8 @@ import { db } from '@db/db'
 import useLocalAuth from '@lib/hooks/LocalAuth'
 import { prepareOnboarding, useOnboardingStore } from '@lib/onboarding/store'
 import { Theme } from '@lib/theme/ThemeManager'
-import { loadChatOnInit, startupApp, useTextIntentFocus } from '@lib/utils/Startup'
-import CharacterList from '@screens/CharacterListScreen'
+import { startupApp, useTextIntentFocus } from '@lib/utils/Startup'
+import ChatScreen from '@screens/ChatScreen'
 import OnboardingScreen from '@screens/OnboardingScreen'
 
 import migrations from '../db/migrations/migrations'
@@ -25,15 +25,8 @@ const useStartupRoutine = () => {
     const { authorized, retry } = useLocalAuth()
     const onboardingStatus = useOnboardingStore((state) => state.status)
     const onboardingStep = useOnboardingStore((state) => state.step)
-    const initialChatHandled = useRef(false)
 
     useTextIntentFocus()
-
-    useEffect(() => {
-        if (!authorized || !ready || initialChatHandled.current) return
-        initialChatHandled.current = true
-        if (onboardingStatus === 'complete') void loadChatOnInit()
-    }, [authorized, ready, onboardingStatus])
 
     useEffect(() => {
         if (!ready) return
@@ -131,7 +124,7 @@ const Home = () => {
         return (
             <>
                 <Stack.Screen options={{ headerShown: true }} />
-                <CharacterList />
+                <ChatScreen />
             </>
         )
     return <HeaderTitle />

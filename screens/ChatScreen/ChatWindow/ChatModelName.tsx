@@ -1,45 +1,53 @@
-import AntDesign from '@react-native-vector-icons/ant-design/static'
+import MaterialIcons from '@react-native-vector-icons/material-icons/static'
 import { useRouter } from 'expo-router'
 import React from 'react'
-import { useTranslation } from 'react-i18next'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Pressable, Text } from 'react-native'
 
+import { LiquidGlassBadge, LiquidGlassSurface } from '@components/liquid-glass'
 import { useLocalRuntime } from '@lib/engine/Local/runtime'
 import { Theme } from '@lib/theme/ThemeManager'
 
 const ChatModelName = () => {
-    const { t } = useTranslation()
     const model = useLocalRuntime((state) => state.session?.model)
-    const { color, spacing, borderRadius } = Theme.useTheme()
-
+    const hasVision = useLocalRuntime((state) => Boolean(state.session?.projector))
+    const { color } = Theme.useTheme()
     const router = useRouter()
+
     return (
-        <View
-            style={{
-                marginVertical: spacing.s,
-                marginHorizontal: spacing.xl,
-                backgroundColor: color.neutral._200,
-                borderRadius: borderRadius.m,
-                paddingHorizontal: spacing.xl,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-            }}>
-            <Text
-                numberOfLines={1}
-                style={{
-                    overflow: 'hidden',
-                    flex: 1,
-                    color: model ? color.primary._700 : color.text._400,
+        <Pressable onPress={() => router.push('/models')}>
+            <LiquidGlassSurface
+                radius={999}
+                variant="elevated"
+                accentBorder={Boolean(model)}
+                style={{ maxWidth: 260 }}
+                contentStyle={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    columnGap: 8,
                 }}>
-                {model ? model.name : t('chat.model.noModelLoaded')}
-            </Text>
-            <TouchableOpacity
-                onPress={() => router.push('/models')}
-                style={{ paddingLeft: spacing.xl2, paddingVertical: spacing.m }}>
-                <AntDesign name="caret-right" color={color.primary._500} size={18} />
-            </TouchableOpacity>
-        </View>
+                <MaterialIcons
+                    name="auto-awesome"
+                    size={15}
+                    color={model ? color.primary._500 : color.text._500}
+                />
+                <Text
+                    numberOfLines={1}
+                    style={{
+                        flexShrink: 1,
+                        fontSize: 13,
+                        fontWeight: '600',
+                        color: model ? color.text._100 : color.text._400,
+                    }}>
+                    {model ? model.name : '点击选择模型'}
+                </Text>
+                <LiquidGlassBadge
+                    label={model ? (hasVision ? '识图' : '纯文本') : '未加载'}
+                    active={Boolean(model && hasVision)}
+                />
+            </LiquidGlassSurface>
+        </Pressable>
     )
 }
 

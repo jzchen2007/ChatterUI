@@ -3,13 +3,13 @@ const DISTRIBUTION = process.env.EXPO_PUBLIC_DISTRIBUTION === 'googlePlay' ? 'go
 
 module.exports = {
     expo: {
-        name: IS_DEV ? 'ChatterUI (DEV)' : 'ChatterUI',
+        name: IS_DEV ? 'LiquidChat (DEV)' : 'LiquidChat',
         newArchEnabled: true,
-        slug: 'ChatterUI',
+        slug: 'LiquidChat',
         version: '0.11.0-beta2',
         orientation: 'default',
         icon: './assets/images/icon.png',
-        scheme: 'chatterui',
+        scheme: 'liquidchat',
         userInterfaceStyle: 'automatic',
         assetBundlePatterns: ['**/*'],
         ios: {
@@ -19,18 +19,18 @@ module.exports = {
                 tinted: './assets/images/icon.png',
             },
             supportsTablet: true,
-            package: IS_DEV ? 'com.Vali98.ChatterUIDev' : 'com.Vali98.ChatterUI',
-            bundleIdentifier: IS_DEV ? 'com.Vali98.ChatterUIDev' : 'com.Vali98.ChatterUI',
+            package: IS_DEV ? 'com.jzchen.liquidchat.dev' : 'com.jzchen.liquidchat',
+            bundleIdentifier: IS_DEV ? 'com.jzchen.liquidchat.dev' : 'com.jzchen.liquidchat',
         },
         android: {
             adaptiveIcon: {
                 foregroundImage: './assets/images/adaptive-icon-foreground.png',
                 backgroundImage: './assets/images//adaptive-icon-background.png',
                 monochromeImage: './assets/images/adaptive-icon-foreground.png',
-                backgroundColor: '#000',
+                backgroundColor: '#F3F6FB',
             },
-            package: IS_DEV ? 'com.Vali98.ChatterUIDev' : 'com.Vali98.ChatterUI',
-            userInterfaceStyle: 'dark',
+            package: IS_DEV ? 'com.jzchen.liquidchat.dev' : 'com.jzchen.liquidchat',
+            userInterfaceStyle: 'automatic',
             blockedPermissions:
                 DISTRIBUTION === 'googlePlay' ? ['android.permission.SYSTEM_ALERT_WINDOW'] : [],
             permissions: [
@@ -67,7 +67,7 @@ module.exports = {
             [
                 'expo-splash-screen',
                 {
-                    backgroundColor: '#000000',
+                    backgroundColor: '#F3F6FB',
                     image: './assets/images/adaptive-icon.png',
                     imageWidth: 200,
                 },
@@ -84,7 +84,7 @@ module.exports = {
                     'android:largeHeap': true,
                 },
             ],
-            ['@vali98/react-native-process-text', { label: 'Ask In ChatterUi' }],
+            ['@vali98/react-native-process-text', { label: '问问 LiquidChat' }],
             [
                 'expo-camera',
                 {

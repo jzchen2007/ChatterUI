@@ -41,7 +41,7 @@ const DrawerButton = ({ item, index }: DrawerButtonProps) => {
                     else router.push(item.path)
                 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <AntDesign size={24} name={item.icon ?? 'question'} color={color.text._400} />
+                    <AntDesign size={20} name={item.icon ?? 'question'} color={color.primary._500} />
                     <Text style={styles.largeButtonText}>{item.name}</Text>
                 </View>
                 {Array.isArray(item.path) && (
@@ -103,17 +103,25 @@ const RouteList = () => {
 export default RouteList
 
 const useStyles = () => {
-    const { color, spacing, fontSize } = Theme.useTheme()
+    const { color, spacing, fontSize, borderRadius } = Theme.useTheme()
+    const isDark = color.mode === 'dark'
     return StyleSheet.create({
         largeButtonText: {
-            fontSize: fontSize.xl,
+            fontSize: fontSize.l,
+            fontWeight: '500',
             paddingVertical: spacing.l,
-            paddingLeft: spacing.xl,
+            paddingLeft: spacing.l,
             color: color.text._100,
         },
 
         largeButton: {
-            paddingLeft: spacing.xl,
+            paddingLeft: spacing.l,
+            paddingRight: spacing.m,
+            marginVertical: 3,
+            borderRadius: borderRadius.l,
+            backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.72)',
+            borderWidth: 1,
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.9)',
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -139,30 +147,19 @@ const getPaths = (remote: boolean, t: (input: string) => string): ButtonData[] =
         icon: 'experiment',
     },
     {
-        name: t('navigation.formatting'),
-        path: '/formatting',
-        icon: 'font-colors',
-    },
-    {
-        name: t('navigation.dataSources'),
-        path: [
-            {
-                name: t('summary.settings'),
-                path: '/summarySettings',
-                icon: 'file-text',
-            },
-            {
-                name: t('navigation.lorebooks'),
-                path: '/lorebooks',
-                icon: 'book',
-            },
-        ],
-        icon: 'file-search',
+        name: t('summary.settings'),
+        path: '/summarySettings',
+        icon: 'file-text',
     },
     {
         name: t('navigation.tts'),
         path: '/tts',
         icon: 'sound',
+    },
+    {
+        name: t('navigation.settings'),
+        path: '/settings',
+        icon: 'setting',
     },
     {
         name: t('navigation.logs'),
@@ -173,10 +170,5 @@ const getPaths = (remote: boolean, t: (input: string) => string): ButtonData[] =
         name: t('navigation.about'),
         path: '/about',
         icon: 'info-circle',
-    },
-    {
-        name: t('navigation.settings'),
-        path: '/settings',
-        icon: 'setting',
     },
 ]

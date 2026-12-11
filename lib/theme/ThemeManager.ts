@@ -45,7 +45,7 @@ export namespace Theme {
     export const resolveColor = (
         name: string,
         customColors: ThemeColor[],
-        fallback = DefaultColorSchemes.lavenderDark
+        fallback = DefaultColorSchemes.liquidGlassLight
     ): ThemeColor =>
         DefaultColorSchemes.schemes.find((scheme) => scheme.name === name) ??
         customColors.find((scheme) => scheme.name === name) ??
@@ -55,9 +55,9 @@ export namespace Theme {
         persist(
             (set, get) => ({
                 useSystemDarkMode: true,
-                colorName: DefaultColorSchemes.lavenderDark.name,
-                darkColorName: DefaultColorSchemes.lavenderDark.name,
-                lightColorName: DefaultColorSchemes.lavenderLight.name,
+                colorName: DefaultColorSchemes.liquidGlassLight.name,
+                darkColorName: DefaultColorSchemes.liquidGlassDark.name,
+                lightColorName: DefaultColorSchemes.liquidGlassLight.name,
                 setColor: (color) => {
                     set({ colorName: color.name })
                 },
@@ -228,8 +228,8 @@ export namespace Theme {
                     : colorName,
                 customColors,
                 useSystemDarkMode && systemTheme !== 'dark'
-                    ? DefaultColorSchemes.lavenderLight
-                    : DefaultColorSchemes.lavenderDark
+                    ? DefaultColorSchemes.liquidGlassLight
+                    : DefaultColorSchemes.liquidGlassDark
             )
 
         return useMemo(

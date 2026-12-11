@@ -58,8 +58,9 @@ export const prepareOnboarding = async () => {
     const cards = await Characters.db.query.cardList()
     const users = await Characters.db.query.cardList({ type: 'user' })
     const legacy = cards.length > 0 || users.length > 0
+    // Skip character/persona onboarding so users land directly in the daily visual assistant.
     useOnboardingStore.setState({
-        status: legacy ? 'complete' : 'inProgress',
+        status: 'complete',
         origin: legacy ? 'legacy' : 'fresh',
     })
 }

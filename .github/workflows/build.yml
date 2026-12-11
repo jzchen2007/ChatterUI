@@ -1,13 +1,7 @@
 name: Build Workflow
 
 on:
-    push:
-        branches: [master, dev]
-        paths-ignore:
-            - "**/README.md"
-            - "docs/**"
-            - "**/docs/**"
-            - ".github/ISSUE_TEMPLATE/**"
+    workflow_dispatch:
 
 permissions: {}
 

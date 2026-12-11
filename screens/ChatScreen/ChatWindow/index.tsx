@@ -5,6 +5,7 @@ import { useMMKVBoolean } from 'react-native-mmkv'
 import { useShallow } from 'zustand/react/shallow'
 
 import Drawer from '@components/views/Drawer'
+import { LiquidBackdrop } from '@components/liquid-glass'
 import { EdgeFadeFlatList } from '@components/views/EdgeFade'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { AppSettings } from '@lib/constants/appSettings'
@@ -96,6 +97,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chatId, scrollData }) => {
             })
     }, [scrollData, scrollCause, scrollIndex, saveScroll, entryIdList.length])
 
+    const hasCustomBackground = Boolean(backgroundImage || image)
+
     return (
         <ChatActionAnchorProvider>
             <ImageBackground
@@ -108,68 +111,75 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chatId, scrollData }) => {
                           ? AppDirectory.Assets + image
                           : '',
                 }}>
+                {!hasCustomBackground && <LiquidBackdrop />}
                 {showModelname && appMode === 'local' && (
                     <HeaderTitle
                         headerTitle={() => !showSettings && !showChat && <ChatModelName />}
                     />
                 )}
 
-                <EdgeFadeFlatList
-                    containerStyle={{ flex: 1 }}
-                    CellRendererComponent={ChatCellRenderer}
-                    ref={flatlistRef}
-                    maintainVisibleContentPosition={
-                        autoScroll
-                            ? undefined
-                            : { minIndexForVisible: 0, autoscrollToTopThreshold: 50 }
-                    }
-                    keyboardShouldPersistTaps="handled"
-                    inverted
-                    data={entryIdList.map((item, index) => ({
-                        index: entryIdList.length - index - 1,
-                        entryId: item.id,
-                        isGreeting: index === entryIdList.length - 1,
-                        isLastMessage: index === 0,
-                    }))}
-                    keyExtractor={(item) => item.entryId.toString()}
-                    renderItem={() => <></>}
-                    scrollEventThrottle={16}
-                    onViewableItemsChanged={(item) => {
-                        const index = item.viewableItems?.at(0)?.index
-
-                        if (index && chatId)
-                            updateScrollPosition(
-                                index - (item.viewableItems.length === 1 ? 1 : 0),
-                                chatId
-                            )
-                        if (index) {
-                            setShowJump(index > 15)
+                {updatedAt && entryIdList.length === 0 ? (
+                    <ChatFooter chatLength={0} />
+                ) : (
+                    <EdgeFadeFlatList
+                        containerStyle={{ flex: 1 }}
+                        CellRendererComponent={ChatCellRenderer}
+                        ref={flatlistRef}
+                        maintainVisibleContentPosition={
+                            autoScroll
+                                ? undefined
+                                : { minIndexForVisible: 0, autoscrollToTopThreshold: 50 }
                         }
-                    }}
-                    onScrollToIndexFailed={(error) => {
-                        flatlistRef.current?.scrollToOffset({
-                            offset: error.averageItemLength * error.index,
-                            animated: true,
-                        })
-                        setTimeout(() => {
-                            if (entryIdList.length !== 0 && flatlistRef.current !== null) {
-                                flatlistRef.current?.scrollToIndex({
-                                    index: error.index,
-                                    animated: true,
-                                    viewOffset: 32,
-                                })
+                        keyboardShouldPersistTaps="handled"
+                        inverted
+                        data={entryIdList.map((item, index) => ({
+                            index: entryIdList.length - index - 1,
+                            entryId: item.id,
+                            isGreeting: index === entryIdList.length - 1,
+                            isLastMessage: index === 0,
+                        }))}
+                        keyExtractor={(item) => item.entryId.toString()}
+                        renderItem={() => <></>}
+                        scrollEventThrottle={16}
+                        onViewableItemsChanged={(item) => {
+                            const index = item.viewableItems?.at(0)?.index
+
+                            if (index && chatId)
+                                updateScrollPosition(
+                                    index - (item.viewableItems.length === 1 ? 1 : 0),
+                                    chatId
+                                )
+                            if (index) {
+                                setShowJump(index > 15)
                             }
-                        }, 100)
-                    }}
-                    contentContainerStyle={{
-                        paddingBottom: 32,
-                        rowGap: 8,
-                    }}
-                    ListFooterComponent={
-                        updatedAt && (() => <ChatFooter chatLength={entryIdList.length} />)
-                    }
-                    ListHeaderComponent={ChatHeader}
-                />
+                        }}
+                        onScrollToIndexFailed={(error) => {
+                            flatlistRef.current?.scrollToOffset({
+                                offset: error.averageItemLength * error.index,
+                                animated: true,
+                            })
+                            setTimeout(() => {
+                                if (entryIdList.length !== 0 && flatlistRef.current !== null) {
+                                    flatlistRef.current?.scrollToIndex({
+                                        index: error.index,
+                                        animated: true,
+                                        viewOffset: 32,
+                                    })
+                                }
+                            }, 100)
+                        }}
+                        contentContainerStyle={{
+                            paddingBottom: 32,
+                            rowGap: 8,
+                        }}
+                        ListFooterComponent={
+                            updatedAt && entryIdList.length > 0
+                                ? () => <ChatFooter chatLength={entryIdList.length} />
+                                : undefined
+                        }
+                        ListHeaderComponent={ChatHeader}
+                    />
+                )}
                 <ChatJumpButton
                     jump={() => {
                         setShowJump(false)

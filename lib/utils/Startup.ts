@@ -73,6 +73,36 @@ const createDefaultCard = async () => {
     else Logger.error(result.error)
 }
 
+const DAILY_ASSISTANT_PROMPT =
+    '你是一个严谨、准确、高效的日常 AI 助手，擅长中文问答、学习解题与拍照识图分析。回答清晰有条理；如遇不确定的事实或超出已知范围的内容，请直接说明不确定，不要编造。'
+
+export const ensureDailyAssistantAndChat = async () => {
+    const existingCards = await Characters.db.query.cardList({ type: 'character' })
+    let assistantId = existingCards[0]?.id
+    if (assistantId === undefined) {
+        assistantId = await Characters.db.create.blankCard('AI 助手', { type: 'character' })
+        const card = await Characters.db.query.card(assistantId)
+        if (card) {
+            await Characters.db.update.card(assistantId, {
+                ...card,
+                description: DAILY_ASSISTANT_PROMPT,
+            })
+        }
+    }
+    Characters.useCharacterState.getState().setCard(assistantId)
+
+    const newestChat =
+        (await Chats.db.query.latestChat(assistantId)) ?? (await Chats.db.query.latestChat())
+    if (newestChat) {
+        await Chats.actions.loadChat(newestChat.id)
+        return
+    }
+    const newChatId = await Chats.actions.createChat(assistantId)
+    if (newChatId !== undefined) {
+        await Chats.actions.loadChat(newChatId)
+    }
+}
+
 const migrateModelData_0_7_10_to_0_8_0 = () => {
     // Fix for 0.7.10 -> 0.8.0 LocalModel data
     // Attempt to parse model, if this fails, delete the key
@@ -220,8 +250,8 @@ export const startupApp = async () => {
     // setup notifications
     setupNotifications()
 
-    // Initialize the default card
-    await createDefaultCard()
+    // Initialize the daily assistant and default chat session
+    await ensureDailyAssistantAndChat()
 
     // set keep awake settings
     setKeepAwake()
