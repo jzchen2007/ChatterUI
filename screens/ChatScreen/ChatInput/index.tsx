@@ -5,7 +5,15 @@ import { launchImageLibraryAsync, requestMediaLibraryPermissionsAsync } from 'ex
 import { router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Keyboard, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import {
+    Keyboard,
+    Pressable,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    useWindowDimensions,
+    View,
+} from 'react-native'
 import { useMMKVBoolean } from 'react-native-mmkv'
 import Animated, {
     BounceIn,
@@ -26,7 +34,6 @@ import { useBottomSheetRef } from '@components/views/BottomSheet'
 import CameraSheet from '@components/views/CameraSheet'
 import ContextMenu from '@components/views/ContextMenu'
 import ThemedSpinner from '@components/views/ThemedSpinner'
-import { XAxisOnlyTransition } from '@lib/animations/transitions'
 import { useAudioAttachmentPicker } from '@lib/audio/useAudioAttachmentPicker'
 import { AppSettings } from '@lib/constants/appSettings'
 import { useChatGenerating, useCanStartGeneration } from '@lib/engine/generation/hooks'
@@ -64,10 +71,10 @@ const ChatInput = () => {
     const hasVision = useLocalRuntime((state) => Boolean(state.session?.projector))
     const loadedModel = useLocalRuntime((state) => state.session?.model)
     const { color, borderRadius, spacing } = Theme.useTheme()
+    const { width } = useWindowDimensions()
     const isDark = color.mode === 'dark'
     const [sendOnEnter] = useMMKVBoolean(AppSettings.SendOnEnter)
     const [attachments, setAttachments] = useState<Attachment[]>([])
-    const [hideOptions, setHideOptions] = useState(false)
     const cameraSheetRef = useBottomSheetRef()
     const recordingSheetRef = useBottomSheetRef()
     const setHeight = useChatControlLayoutState((state) => state.setInputHeight)
@@ -178,6 +185,9 @@ const ChatInput = () => {
     })
 
     const hasImageAttachment = attachments.some((item) => item.type === 'image')
+    const hasOutgoingContent = newMessage.trim().length > 0 || attachments.length > 0
+    const neutralChipBg = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)'
+    const tintedChipBg = isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(10, 132, 255, 0.11)'
 
     const abortResponse = async () => {
         Logger.info(t('chat.input.errors.abortGeneration'))
@@ -224,18 +234,19 @@ const ChatInput = () => {
             disabled={activeProvider}
             style={{
                 position: 'absolute',
-                width: '96%',
-                alignSelf: 'center',
-                bottom: 6,
+                left: 12,
+                right: 12,
+                bottom: 8,
             }}>
             <LiquidGlassSurface
-                radius={26}
+                radius={24}
                 variant="elevated"
                 accentBorder={hasImageAttachment}
                 contentStyle={{
-                    paddingVertical: spacing.m,
-                    paddingHorizontal: spacing.m,
-                    rowGap: spacing.m,
+                    paddingTop: 10,
+                    paddingBottom: 8,
+                    paddingHorizontal: 12,
+                    rowGap: 8,
                 }}>
                 <Animated.FlatList
                     itemLayoutAnimation={LinearTransition}
@@ -260,7 +271,7 @@ const ChatInput = () => {
                                     <Image
                                         source={{ uri: item.uri }}
                                         style={{
-                                            width: 108,
+                                            width: 84,
                                             height: undefined,
                                             aspectRatio: 1,
                                             borderRadius: borderRadius.l,
@@ -269,7 +280,11 @@ const ChatInput = () => {
                                         }}
                                     />
                                 ) : (
-                                    <View style={{ width: 280, paddingRight: 32 }}>
+                                    <View
+                                        style={{
+                                            width: Math.min(240, width - 64),
+                                            paddingRight: 32,
+                                        }}>
                                         <AudioAttachment
                                             source={{
                                                 uri: item.uri,
@@ -282,13 +297,13 @@ const ChatInput = () => {
 
                                 <IconButton
                                     iconName="close"
-                                    iconSize={15}
+                                    iconSize={13}
                                     viewStyle={{
                                         position: 'absolute',
-                                        top: 5,
-                                        right: item.type === 'image' ? 5 : 0,
-                                        paddingHorizontal: 5,
-                                        paddingVertical: 5,
+                                        top: 4,
+                                        right: item.type === 'image' ? 4 : 0,
+                                        paddingHorizontal: 4,
+                                        paddingVertical: 4,
                                         borderRadius: borderRadius.xl3,
                                         borderWidth: 1,
                                         borderColor: color.neutral._400,
@@ -315,7 +330,7 @@ const ChatInput = () => {
                                     variant="tinted"
                                     radius={999}
                                     onPress={() => setNewMessage(chip.prompt)}
-                                    contentStyle={{ paddingHorizontal: 12, paddingVertical: 6 }}>
+                                    contentStyle={{ paddingHorizontal: 11, paddingVertical: 5 }}>
                                     <Text
                                         style={{
                                             color: color.primary._600,
@@ -349,194 +364,181 @@ const ChatInput = () => {
                     ref={cameraSheetRef}
                 />
 
+                {/* 上行：全宽输入区，保障 360dp 窄屏下占位提示与正文不折行挤压 */}
+                <ThemedMarkdownInput
+                    ref={inputRef}
+                    style={{
+                        color: color.text._100,
+                        backgroundColor: 'transparent',
+                        borderWidth: 0,
+                        minHeight: 36,
+                        maxHeight: 124,
+                        fontSize: 15,
+                        paddingHorizontal: 4,
+                        paddingVertical: 4,
+                    }}
+                    numberOfLines={6}
+                    placeholder={
+                        activeProvider
+                            ? hasImageAttachment
+                                ? '输入关于图片的问题…'
+                                : '问点什么，或拍照识图…'
+                            : mode === 'local'
+                              ? '点击加载本地模型…'
+                              : t('chat.input.noConnection')
+                    }
+                    editable={activeProvider}
+                    placeholderTextColor={color.text._500}
+                    value={newMessage}
+                    onChangeText={setNewMessage}
+                    multiline
+                    submitBehavior={
+                        sendOnEnter
+                            ? isPreparingAudio
+                                ? 'submit'
+                                : 'blurAndSubmit'
+                            : 'newline'
+                    }
+                    onSubmitEditing={sendOnEnter ? handleSend : undefined}
+                />
+
+                {/* 下行：左侧统一圆形工具按钮，右侧发送/停止按钮 */}
                 <View
                     style={{
                         flexDirection: 'row',
                         alignItems: 'center',
-                        columnGap: 6,
+                        justifyContent: 'space-between',
                     }}>
-                    <Animated.View layout={XAxisOnlyTransition}>
-                        {!hideOptions ? (
-                            <Animated.View
-                                entering={FadeIn}
-                                exiting={FadeOut}
-                                style={{
-                                    flexDirection: 'row',
-                                    columnGap: 6,
-                                    alignItems: 'center',
-                                }}>
-                                <ChatOptions disabled={!activeProvider} />
-                                <LiquidGlassButton
-                                    radius={999}
-                                    variant="tinted"
-                                    onPress={openCameraFlow}
-                                    accessibilityLabel="拍照识图"
-                                    contentStyle={{ paddingHorizontal: 9, paddingVertical: 9 }}>
-                                    <MaterialIcons
-                                        name="photo-camera"
-                                        size={20}
-                                        color={color.primary._500}
-                                    />
-                                </LiquidGlassButton>
-                                <LiquidGlassButton
-                                    radius={999}
-                                    variant="clear"
-                                    onPress={openGalleryFlow}
-                                    accessibilityLabel="相册选图"
-                                    contentStyle={{ paddingHorizontal: 9, paddingVertical: 9 }}>
-                                    <MaterialIcons
-                                        name="photo-library"
-                                        size={20}
-                                        color={color.primary._500}
-                                    />
-                                </LiquidGlassButton>
-                                <ContextMenu disabled={!activeProvider} placement="top">
-                                    <ContextMenu.Trigger
-                                        icon="paper-clip"
-                                        iconSize={18}
-                                        iconStyle={{
-                                            color: color.text._400,
-                                            padding: 7,
-                                            backgroundColor: color.neutral._200,
-                                            borderRadius: 16,
-                                            opacity: activeProvider ? 1 : 0.5,
-                                        }}
-                                    />
-                                    <ContextMenu.Body>
-                                        <ContextMenu.Button
-                                            label={t('audio.record')}
-                                            icon="audio"
-                                            onPress={() => recordingSheetRef.current?.open()}
-                                        />
-                                        <ContextMenu.Button
-                                            label={t('audio.add')}
-                                            icon="sound"
-                                            closeOnPress={false}
-                                            onPress={async (close) => {
-                                                close()
-                                                try {
-                                                    await pickAudio()
-                                                } catch (error) {
-                                                    Logger.errorToast(t('audio.addFailed'), error)
-                                                }
-                                            }}
-                                        />
-                                    </ContextMenu.Body>
-                                </ContextMenu>
-                            </Animated.View>
-                        ) : (
-                            <Animated.View entering={FadeIn} exiting={FadeOut}>
-                                <IconButton
-                                    iconSize={18}
-                                    iconStyle={{
-                                        color: color.text._400,
-                                    }}
-                                    viewStyle={{
-                                        paddingHorizontal: 5,
-                                        paddingVertical: 5,
-                                        backgroundColor: color.neutral._200,
-                                        borderRadius: 32,
-                                    }}
-                                    variant="tertiary"
-                                    iconName="right"
-                                    onPress={() => setHideOptions(false)}
-                                />
-                            </Animated.View>
-                        )}
-                    </Animated.View>
-
-                    <Animated.View layout={XAxisOnlyTransition} style={{ flex: 1 }}>
-                        <ThemedMarkdownInput
-                            ref={inputRef}
-                            style={{
-                                color: color.text._100,
-                                backgroundColor: isDark
-                                    ? 'rgba(11, 15, 23, 0.55)'
-                                    : 'rgba(242, 246, 252, 0.85)',
-                                borderWidth: 1,
-                                borderColor: activeProvider
-                                    ? isDark
-                                        ? 'rgba(56, 189, 248, 0.25)'
-                                        : 'rgba(10, 132, 255, 0.22)'
-                                    : color.neutral._400,
-                                borderRadius: 18,
-                                paddingHorizontal: spacing.l,
-                                paddingVertical: 10,
-                            }}
-                            onPress={() => {
-                                setHideOptions(!!newMessage)
-                            }}
-                            numberOfLines={8}
-                            placeholder={
-                                activeProvider
-                                    ? hasImageAttachment
-                                        ? '输入针对图片的问题，或直接发送…'
-                                        : '问我任何问题，或点击左侧拍照识图…'
-                                    : mode === 'local'
-                                      ? '点击此处前往加载本地模型…'
-                                      : t('chat.input.noConnection')
-                            }
-                            editable={activeProvider}
-                            placeholderTextColor={color.text._500}
-                            value={newMessage}
-                            onChangeText={(text) => {
-                                setHideOptions(!!text)
-                                setNewMessage(text)
-                            }}
-                            multiline
-                            submitBehavior={
-                                sendOnEnter
-                                    ? isPreparingAudio
-                                        ? 'submit'
-                                        : 'blurAndSubmit'
-                                    : 'newline'
-                            }
-                            onSubmitEditing={sendOnEnter ? handleSend : undefined}
-                        />
-                    </Animated.View>
-
-                    <Animated.View layout={XAxisOnlyTransition}>
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            columnGap: 8,
+                            alignItems: 'center',
+                        }}>
+                        <ChatOptions disabled={!activeProvider} />
                         <TouchableOpacity
-                            disabled={
-                                (isPreparingAudio && !isGenerating) ||
-                                (!canGenerate && !isGenerating) ||
-                                !chatId ||
-                                (!activeProvider && !isGenerating)
-                            }
+                            activeOpacity={0.75}
+                            onPress={openCameraFlow}
+                            accessibilityRole="button"
+                            accessibilityLabel="拍照识图"
                             style={{
-                                borderRadius: 999,
-                                backgroundColor: !activeProvider
-                                    ? color.neutral._300
-                                    : isGenerating
-                                      ? color.error._500
-                                      : color.primary._500,
-                                padding: 10,
-                                shadowColor: color.primary._500,
-                                shadowOpacity: activeProvider ? 0.28 : 0,
-                                shadowRadius: 8,
-                                shadowOffset: { width: 0, height: 3 },
-                            }}
-                            onPress={isGenerating ? abortResponse : handleSend}>
-                            {isPreparingAudio && !isGenerating ? (
-                                <ThemedSpinner
-                                    size={22}
-                                    color={getContrastingColor(color.primary._500)}
-                                />
-                            ) : (
-                                <MaterialIcons
-                                    name={isGenerating ? 'stop' : 'arrow-upward'}
-                                    color={
-                                        isGenerating
-                                            ? '#FFFFFF'
-                                            : activeProvider
-                                              ? getContrastingColor(color.primary._500)
-                                              : color.text._500
-                                    }
-                                    size={22}
-                                />
-                            )}
+                                width: 34,
+                                height: 34,
+                                borderRadius: 17,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: tintedChipBg,
+                            }}>
+                            <MaterialIcons
+                                name="photo-camera"
+                                size={18}
+                                color={color.primary._500}
+                            />
                         </TouchableOpacity>
-                    </Animated.View>
+                        <TouchableOpacity
+                            activeOpacity={0.75}
+                            onPress={openGalleryFlow}
+                            accessibilityRole="button"
+                            accessibilityLabel="相册选图"
+                            style={{
+                                width: 34,
+                                height: 34,
+                                borderRadius: 17,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: neutralChipBg,
+                            }}>
+                            <MaterialIcons
+                                name="photo-library"
+                                size={18}
+                                color={color.text._200}
+                            />
+                        </TouchableOpacity>
+                        <ContextMenu disabled={!activeProvider} placement="top">
+                            <ContextMenu.Trigger>
+                                <View
+                                    style={{
+                                        width: 34,
+                                        height: 34,
+                                        borderRadius: 17,
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        backgroundColor: neutralChipBg,
+                                        opacity: activeProvider ? 1 : 0.45,
+                                    }}>
+                                    <MaterialIcons
+                                        name="mic-none"
+                                        size={18}
+                                        color={color.text._200}
+                                    />
+                                </View>
+                            </ContextMenu.Trigger>
+                            <ContextMenu.Body>
+                                <ContextMenu.Button
+                                    label={t('audio.record')}
+                                    icon="audio"
+                                    onPress={() => recordingSheetRef.current?.open()}
+                                />
+                                <ContextMenu.Button
+                                    label={t('audio.add')}
+                                    icon="sound"
+                                    closeOnPress={false}
+                                    onPress={async (close) => {
+                                        close()
+                                        try {
+                                            await pickAudio()
+                                        } catch (error) {
+                                            Logger.errorToast(t('audio.addFailed'), error)
+                                        }
+                                    }}
+                                />
+                            </ContextMenu.Body>
+                        </ContextMenu>
+                    </View>
+
+                    <TouchableOpacity
+                        activeOpacity={0.8}
+                        disabled={
+                            (isPreparingAudio && !isGenerating) ||
+                            (!canGenerate && !isGenerating) ||
+                            !chatId ||
+                            (!activeProvider && !isGenerating) ||
+                            (!hasOutgoingContent && !isGenerating)
+                        }
+                        style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 18,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: !activeProvider
+                                ? neutralChipBg
+                                : isGenerating
+                                  ? color.error._500
+                                  : hasOutgoingContent
+                                    ? color.primary._500
+                                    : neutralChipBg,
+                        }}
+                        onPress={isGenerating ? abortResponse : handleSend}>
+                        {isPreparingAudio && !isGenerating ? (
+                            <ThemedSpinner
+                                size={18}
+                                color={getContrastingColor(color.primary._500)}
+                            />
+                        ) : (
+                            <MaterialIcons
+                                name={isGenerating ? 'stop' : 'arrow-upward'}
+                                color={
+                                    isGenerating
+                                        ? '#FFFFFF'
+                                        : activeProvider && hasOutgoingContent
+                                          ? getContrastingColor(color.primary._500)
+                                          : color.text._500
+                                }
+                                size={20}
+                            />
+                        )}
+                    </TouchableOpacity>
                 </View>
             </LiquidGlassSurface>
         </Pressable>

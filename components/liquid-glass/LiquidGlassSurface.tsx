@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { type ReactNode } from 'react'
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 
 import { Theme } from '@lib/theme/ThemeManager'
 
@@ -32,34 +32,63 @@ export const LiquidGlassSurface: React.FC<LiquidGlassSurfaceProps> = ({
     const baseBg =
         variant === 'tinted'
             ? isDark
-                ? 'rgba(14, 48, 82, 0.72)'
-                : 'rgba(10, 132, 255, 0.14)'
+                ? 'rgba(16, 42, 72, 0.90)'
+                : 'rgba(235, 245, 255, 0.94)'
             : variant === 'elevated'
               ? isDark
-                  ? 'rgba(22, 30, 44, 0.86)'
-                  : 'rgba(255, 255, 255, 0.88)'
+                  ? 'rgba(24, 32, 46, 0.95)'
+                  : 'rgba(255, 255, 255, 0.96)'
               : isDark
-                ? 'rgba(21, 27, 38, 0.74)'
-                : 'rgba(255, 255, 255, 0.78)'
+                ? 'rgba(22, 29, 42, 0.84)'
+                : 'rgba(255, 255, 255, 0.86)'
 
     const borderColor = accentBorder
         ? isDark
-            ? `${tint}88`
-            : `${tint}66`
-        : isDark
-          ? 'rgba(255, 255, 255, 0.14)'
-          : 'rgba(255, 255, 255, 0.92)'
+            ? `${tint}66`
+            : `${tint}44`
+        : variant === 'tinted'
+          ? isDark
+              ? 'rgba(56, 189, 248, 0.28)'
+              : 'rgba(10, 132, 255, 0.20)'
+          : variant === 'elevated'
+            ? isDark
+                ? 'rgba(255, 255, 255, 0.12)'
+                : 'rgba(15, 23, 42, 0.08)'
+            : isDark
+              ? 'rgba(255, 255, 255, 0.09)'
+              : 'rgba(15, 23, 42, 0.07)'
 
     const specularColors: [string, string, string] =
         variant === 'tinted'
             ? isDark
-                ? ['rgba(125, 211, 252, 0.24)', 'rgba(56, 189, 248, 0.08)', 'rgba(14, 165, 233, 0.14)']
-                : ['rgba(255, 255, 255, 0.85)', 'rgba(219, 238, 255, 0.35)', 'rgba(10, 132, 255, 0.12)']
+                ? ['rgba(125, 211, 252, 0.10)', 'rgba(56, 189, 248, 0.03)', 'rgba(14, 165, 233, 0.06)']
+                : ['rgba(255, 255, 255, 0.65)', 'rgba(235, 245, 255, 0.20)', 'rgba(10, 132, 255, 0.05)']
             : isDark
-              ? ['rgba(255, 255, 255, 0.12)', 'rgba(255, 255, 255, 0.03)', 'rgba(56, 189, 248, 0.06)']
-              : ['rgba(255, 255, 255, 0.95)', 'rgba(255, 255, 255, 0.45)', 'rgba(214, 235, 255, 0.32)']
+              ? ['rgba(255, 255, 255, 0.06)', 'rgba(255, 255, 255, 0.01)', 'rgba(56, 189, 248, 0.03)']
+              : ['rgba(255, 255, 255, 0.72)', 'rgba(255, 255, 255, 0.22)', 'rgba(226, 238, 252, 0.14)']
 
-    const topRimColor = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.96)'
+    const topRimColor = isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.70)'
+
+    const boxShadow =
+        variant === 'elevated'
+            ? [
+                  {
+                      offsetX: 0,
+                      offsetY: isDark ? 8 : 6,
+                      blurRadius: isDark ? 22 : 20,
+                      spreadDistance: 0,
+                      color: isDark ? 'rgba(0, 0, 0, 0.40)' : 'rgba(15, 23, 42, 0.07)',
+                  },
+              ]
+            : [
+                  {
+                      offsetX: 0,
+                      offsetY: isDark ? 3 : 2,
+                      blurRadius: isDark ? 12 : 10,
+                      spreadDistance: 0,
+                      color: isDark ? 'rgba(0, 0, 0, 0.24)' : 'rgba(15, 23, 42, 0.04)',
+                  },
+              ]
 
     return (
         <View
@@ -69,11 +98,7 @@ export const LiquidGlassSurface: React.FC<LiquidGlassSurfaceProps> = ({
                     borderRadius: radius,
                     backgroundColor: baseBg,
                     borderColor,
-                    shadowColor: isDark ? '#000000' : '#0F172A',
-                    shadowOpacity: isDark ? 0.38 : 0.08,
-                    shadowRadius: variant === 'elevated' ? 18 : 12,
-                    shadowOffset: { width: 0, height: variant === 'elevated' ? 8 : 4 },
-                    elevation: variant === 'elevated' ? 6 : 3,
+                    ...(Platform.OS !== 'web' ? { boxShadow } : {}),
                 },
                 style,
             ]}>
@@ -112,9 +137,9 @@ const styles = StyleSheet.create({
     topRim: {
         position: 'absolute',
         top: 0,
-        left: 12,
-        right: 12,
-        height: 1,
-        opacity: 0.9,
+        left: 14,
+        right: 14,
+        height: StyleSheet.hairlineWidth,
+        opacity: 0.85,
     },
 })

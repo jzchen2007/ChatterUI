@@ -1,8 +1,8 @@
-import AntDesign from '@react-native-vector-icons/ant-design/static'
+import MaterialIcons from '@react-native-vector-icons/material-icons/static'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 
 import GuideTarget from '@components/guides/GuideTarget'
 import ContextMenu from '@components/views/ContextMenu'
@@ -19,7 +19,8 @@ type ChatOptionsProps = {
 const ChatOptions: React.FC<ChatOptionsProps> = ({ disabled }) => {
     const { t } = useTranslation()
     const router = useRouter()
-    const styles = useStyles()
+    const { color } = Theme.useTheme()
+    const isDark = color.mode === 'dark'
     // The percentage-based graph follows the action rows instead of sizing the menu.
     const [optionsWidth, setOptionsWidth] = useState(0)
     const chatId = Chats.useChatState((state) => state.id)
@@ -34,11 +35,20 @@ const ChatOptions: React.FC<ChatOptionsProps> = ({ disabled }) => {
         <ContextMenu disabled={disabled} placement="top">
             <GuideTarget id="chat.options">
                 <ContextMenu.Trigger>
-                    <AntDesign
-                        name="caret-up"
-                        style={[styles.optionsButton, { opacity: disabled ? 0.5 : 1 }]}
-                        size={24}
-                    />
+                    <View
+                        style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: 17,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: isDark
+                                ? 'rgba(255, 255, 255, 0.08)'
+                                : 'rgba(15, 23, 42, 0.06)',
+                            opacity: disabled ? 0.45 : 1,
+                        }}>
+                        <MaterialIcons name="tune" size={18} color={color.text._200} />
+                    </View>
                 </ContextMenu.Trigger>
             </GuideTarget>
             <ContextMenu.Body>
@@ -82,16 +92,3 @@ const ChatOptions: React.FC<ChatOptionsProps> = ({ disabled }) => {
 }
 
 export default ChatOptions
-
-const useStyles = () => {
-    const { color } = Theme.useTheme()
-
-    return StyleSheet.create({
-        optionsButton: {
-            color: color.text._500,
-            padding: 4,
-            backgroundColor: color.neutral._200,
-            borderRadius: 16,
-        },
-    })
-}

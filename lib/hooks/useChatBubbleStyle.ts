@@ -11,17 +11,17 @@ export const useChatBubbleStyle = (isUser = false): ViewStyle => {
         backgroundColor: bubble.background,
         borderColor: bubble.border,
         borderWidth: 1,
-        minHeight: 42,
+        minHeight: 40,
         borderRadius: 18,
-        paddingVertical: 2,
+        paddingVertical: 3,
         shadowColor: getShadowColor(color.shadow),
         boxShadow: [
             {
                 offsetX: 0,
-                offsetY: 4,
+                offsetY: 3,
                 spreadDistance: 0,
-                color: isDark ? 'rgba(0, 0, 0, 0.32)' : 'rgba(15, 23, 42, 0.06)',
-                blurRadius: 12,
+                color: isDark ? 'rgba(0, 0, 0, 0.28)' : 'rgba(15, 23, 42, 0.045)',
+                blurRadius: 10,
             },
         ],
     }

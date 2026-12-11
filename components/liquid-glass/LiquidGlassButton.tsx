@@ -53,7 +53,7 @@ export const LiquidGlassButton: React.FC<LiquidGlassButtonProps> = ({
                 accessibilityLabel={accessibilityLabel ?? label}
                 onPress={onPress}
                 onPressIn={() => {
-                    scale.value = withSpring(0.95, SPRING_CONFIG)
+                    scale.value = withSpring(0.97, SPRING_CONFIG)
                 }}
                 onPressOut={() => {
                     scale.value = withSpring(1, SPRING_CONFIG)
@@ -62,14 +62,14 @@ export const LiquidGlassButton: React.FC<LiquidGlassButtonProps> = ({
                     radius={radius}
                     variant={variant}
                     accentColor={accentColor}
-                    accentBorder={accentBorder || variant === 'tinted'}
+                    accentBorder={accentBorder}
                     contentStyle={[
                         {
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            paddingHorizontal: 14,
-                            paddingVertical: 10,
+                            paddingHorizontal: 13,
+                            paddingVertical: 9,
                             columnGap: 6,
                         },
                         contentStyle,

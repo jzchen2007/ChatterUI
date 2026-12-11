@@ -710,7 +710,7 @@ export namespace DefaultColorSchemes {
             _900: '#00295C',
         },
         neutral: {
-            _100: '#F2F6FC',
+            _100: '#F4F7FC',
             _200: '#FFFFFF',
             _300: '#E5EDF7',
             _400: '#CBD6E6',
@@ -761,12 +761,12 @@ export namespace DefaultColorSchemes {
             text: '#0F172A',
             metadata: '#64748B',
             user: {
-                background: '#E8F3FF',
-                border: '#B8DAFF',
+                background: '#EBF4FF',
+                border: '#CBE3FF',
             },
             character: {
                 background: '#FFFFFF',
-                border: '#DDE7F3',
+                border: '#E6EDF6',
             },
             markdown: {
                 quote: '#0A84FF',

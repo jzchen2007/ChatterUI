@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Text, View } from 'react-native'
+import { Text, useWindowDimensions, View } from 'react-native'
 import { useMMKVBoolean } from 'react-native-mmkv'
 
 import appConfig from '@appconfig'
@@ -17,13 +17,15 @@ import UserInfo from './UserInfo'
 const SettingsDrawer = () => {
     const { t } = useTranslation()
     const { color, spacing } = Theme.useTheme()
+    const { width } = useWindowDimensions()
     const [devMode] = useMMKVBoolean(AppSettings.DevMode)
 
     return (
         <Drawer.Body
             drawerID={Drawer.ID.SETTINGS}
             drawerStyle={{
-                width: '60%',
+                width: Math.min(300, Math.round(width * 0.76)),
+                paddingHorizontal: 8,
                 paddingBottom: spacing.xl,
             }}>
             <GuideHost id="main-drawer" />

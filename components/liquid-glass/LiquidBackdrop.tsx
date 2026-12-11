@@ -13,52 +13,32 @@ export const LiquidBackdrop: React.FC = () => {
             <LinearGradient
                 colors={
                     isDark
-                        ? ['#0B0F17', '#0F172A', '#0B111C']
-                        : ['#F2F6FC', '#EDF4FE', '#F7F9FD']
+                        ? ['#0A0E17', '#0D1422', '#090D15']
+                        : ['#F6F9FE', '#F2F6FC', '#F8FAFD']
                 }
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
                 style={StyleSheet.absoluteFill}
             />
             <LinearGradient
                 colors={
                     isDark
-                        ? ['rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0)']
-                        : ['rgba(10, 132, 255, 0.14)', 'rgba(10, 132, 255, 0)']
+                        ? [
+                              'rgba(56, 189, 248, 0.09)',
+                              'rgba(14, 165, 233, 0.03)',
+                              'rgba(10, 14, 23, 0)',
+                          ]
+                        : [
+                              'rgba(10, 132, 255, 0.07)',
+                              'rgba(56, 189, 248, 0.02)',
+                              'rgba(255, 255, 255, 0)',
+                          ]
                 }
-                start={{ x: 0.2, y: 0 }}
-                end={{ x: 0.8, y: 1 }}
-                style={styles.topOrb}
-            />
-            <LinearGradient
-                colors={
-                    isDark
-                        ? ['rgba(14, 165, 233, 0.12)', 'rgba(14, 165, 233, 0)']
-                        : ['rgba(56, 189, 248, 0.13)', 'rgba(56, 189, 248, 0)']
-                }
-                start={{ x: 0.8, y: 0.2 }}
-                end={{ x: 0.1, y: 0.9 }}
-                style={styles.bottomOrb}
+                locations={[0, 0.38, 0.75]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={StyleSheet.absoluteFill}
             />
         </View>
     )
 }
-
-const styles = StyleSheet.create({
-    topOrb: {
-        position: 'absolute',
-        top: -80,
-        right: -70,
-        width: 300,
-        height: 300,
-        borderRadius: 150,
-    },
-    bottomOrb: {
-        position: 'absolute',
-        bottom: 60,
-        left: -90,
-        width: 320,
-        height: 320,
-        borderRadius: 160,
-    },
-})

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, TouchableOpacity, View } from 'react-native'
+import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native'
 import { useMMKVBoolean } from 'react-native-mmkv'
 
 import Avatar from '@components/views/Avatar'
@@ -21,6 +21,10 @@ type ChatFrameProps = {
 const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, isLast, entry }) => {
     const { t } = useTranslation()
     const { color, spacing, borderRadius, fontSize } = Theme.useTheme()
+    const { width } = useWindowDimensions()
+    const isCompact = width < 390
+    const avatarSize = isCompact ? 36 : 44
+    const wideAvatarSize = isCompact ? 38 : 44
     const [wide] = useMMKVBoolean(AppSettings.WideChatMode)
     const [alternate] = useMMKVBoolean(AppSettings.AlternatingChatMode)
 
@@ -63,8 +67,8 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
                     <TouchableOpacity onPress={() => setShowViewer(true, entry.is_user)}>
                         <Avatar
                             style={{
-                                width: 48,
-                                height: 48,
+                                width: wideAvatarSize,
+                                height: wideAvatarSize,
                                 borderRadius: borderRadius.xl,
                                 marginRight: entry.is_user && alternate ? 0 : spacing.l,
                                 marginLeft: entry.is_user && alternate ? spacing.l : 0,
@@ -102,19 +106,19 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
         )
 
     return (
-        <View style={{ flexDirection: rowDir, marginHorizontal: spacing.m }}>
+        <View style={{ flexDirection: rowDir, marginHorizontal: isCompact ? spacing.sm : spacing.m }}>
             <View
                 style={{
                     alignItems: 'center',
                 }}>
-                <View style={{ rowGap: spacing.m, alignItems: 'center' }}>
+                <View style={{ rowGap: spacing.s, alignItems: 'center' }}>
                     <TouchableOpacity onPress={() => setShowViewer(true, entry.is_user)}>
                         <Avatar
                             style={{
-                                width: 48,
-                                height: 48,
+                                width: avatarSize,
+                                height: avatarSize,
                                 borderRadius: borderRadius.xl,
-                                marginHorizontal: 4,
+                                marginHorizontal: isCompact ? 2 : 4,
                             }}
                             targetImage={Characters.getCardImageUri(
                                 entry.is_user ? userImageId : characterImageId
@@ -122,11 +126,11 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
                         />
                     </TouchableOpacity>
 
-                    <Text style={{ color: color.chat.metadata }}>
+                    <Text style={{ color: color.chat.metadata, fontSize: 11 }}>
                         {t('chat.frame.entryNumber', { index })}
                     </Text>
                     {deltaTime !== undefined && !entry.is_user && index !== 0 && (
-                        <Text style={{ color: color.chat.metadata }}>
+                        <Text style={{ color: color.chat.metadata, fontSize: 11 }}>
                             {t('chat.frame.seconds', { seconds: deltaTime })}
                         </Text>
                     )}

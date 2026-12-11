@@ -48,7 +48,15 @@ export const ActivityContext = createContext<{
 
 const ACTIVITY_SCOPES = ['chat', 'app'] as const
 
-const ActivityMenu = ({ children }: { children: ReactNode }) => {
+const ActivityMenu = ({
+    children,
+    hideWhenEmpty = false,
+    buttonMarginRight = 12,
+}: {
+    children: ReactNode
+    hideWhenEmpty?: boolean
+    buttonMarginRight?: number
+}) => {
     const { t } = useTranslation()
     const { color } = Theme.useTheme()
     const focused = useIsFocused()
@@ -142,38 +150,41 @@ const ActivityMenu = ({ children }: { children: ReactNode }) => {
                 return rank[a.variant] - rank[b.variant]
             }),
     }))
+    const showTrigger = !hideWhenEmpty || values.length > 0 || open
     return (
         <ActivityContext.Provider value={context}>
             {children}
-            <View ref={anchor} collapsable={false} style={{ marginRight: 12 }}>
-                <IconButton
-                    iconName="bell"
-                    iconSize={22}
-                    variant="tertiary"
-                    accessibilityLabel={t('common.activity.title')}
-                    onPress={show}
-                />
-                {values.length > 0 && (
-                    <View
-                        pointerEvents="none"
-                        style={{
-                            position: 'absolute',
-                            right: -2,
-                            top: -2,
-                            borderRadius: 12,
-                            minWidth: 18,
-                            height: 18,
-                            paddingHorizontal: 3,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: badgeColor,
-                        }}>
-                        <TText size={10} style={{ color: color.neutral._100 }}>
-                            {values.length}
-                        </TText>
-                    </View>
-                )}
-            </View>
+            {showTrigger && (
+                <View ref={anchor} collapsable={false} style={{ marginRight: buttonMarginRight }}>
+                    <IconButton
+                        iconName="bell"
+                        iconSize={20}
+                        variant="tertiary"
+                        accessibilityLabel={t('common.activity.title')}
+                        onPress={show}
+                    />
+                    {values.length > 0 && (
+                        <View
+                            pointerEvents="none"
+                            style={{
+                                position: 'absolute',
+                                right: -2,
+                                top: -2,
+                                borderRadius: 12,
+                                minWidth: 18,
+                                height: 18,
+                                paddingHorizontal: 3,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                backgroundColor: badgeColor,
+                            }}>
+                            <TText size={10} style={{ color: color.neutral._100 }}>
+                                {values.length}
+                            </TText>
+                        </View>
+                    )}
+                </View>
+            )}
             <Portal name={`activity-panel-${menuId}`}>
                 {open && focused && (
                     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">

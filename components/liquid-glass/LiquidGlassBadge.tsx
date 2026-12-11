@@ -9,6 +9,7 @@ type LiquidGlassBadgeProps = {
     label: string
     active?: boolean
     activeColor?: string
+    compact?: boolean
     style?: StyleProp<ViewStyle>
 }
 
@@ -16,6 +17,7 @@ export const LiquidGlassBadge: React.FC<LiquidGlassBadgeProps> = ({
     label,
     active = false,
     activeColor,
+    compact = false,
     style,
 }) => {
     const { color } = Theme.useTheme()
@@ -32,15 +34,15 @@ export const LiquidGlassBadge: React.FC<LiquidGlassBadgeProps> = ({
             contentStyle={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                paddingHorizontal: 9,
-                paddingVertical: 4,
-                columnGap: 5,
+                paddingHorizontal: compact ? 8 : 10,
+                paddingVertical: compact ? 3 : 4,
+                columnGap: compact ? 4 : 5,
             }}>
             <View
                 style={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: 4,
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
                     backgroundColor: dotColor,
                 }}
             />

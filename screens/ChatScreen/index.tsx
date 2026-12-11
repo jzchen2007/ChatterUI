@@ -94,7 +94,7 @@ const ChatScreen = () => {
                 <GuideTarget
                     id="chat.history"
                     style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <ActivityMenu>
+                    <ActivityMenu hideWhenEmpty buttonMarginRight={6}>
                         {typeof chatId === 'number' && <ChatNotices chatId={chatId} />}
                         <OperationNotices />
                         <DownloadNotice />
@@ -102,32 +102,32 @@ const ChatScreen = () => {
                     {!showChats ? (
                         <IconButton
                             viewStyle={{
-                                marginRight: 16,
+                                marginRight: 6,
                             }}
                             iconName="plus"
                             variant="tertiary"
-                            iconSize={24}
+                            iconSize={21}
                             onPress={handleCreateChat}
                         />
                     ) : (
                         <IconButton
                             viewStyle={{
-                                marginRight: 16,
+                                marginRight: 6,
                             }}
                             iconName="upload"
                             variant="tertiary"
-                            iconSize={20}
+                            iconSize={19}
                             onPress={handleImportChat}
                         />
                     )}
-                    <Drawer.Button drawerID={Drawer.ID.CHATLIST} openIcon="message" />
+                    <Drawer.Button drawerID={Drawer.ID.CHATLIST} openIcon="message" iconSize={21} />
                 </GuideTarget>
             )
         )
     }
 
     const renderHeaderButtonLeft = () => {
-        return !showChats && <Drawer.Button drawerID={Drawer.ID.SETTINGS} />
+        return !showChats && <Drawer.Button drawerID={Drawer.ID.SETTINGS} iconSize={21} />
     }
 
     return (
@@ -144,7 +144,7 @@ const ChatScreen = () => {
                     closeDirection: 'left',
                 },
             ]}>
-            <View style={{ flex: 1, paddingBottom: insets.bottom + 4 }}>
+            <View style={{ flex: 1, paddingBottom: Math.max(insets.bottom, 6) + 6 }}>
                 <Animated.View style={animatedStyle}>
                     <HeaderTitle />
                     <GuideHost
