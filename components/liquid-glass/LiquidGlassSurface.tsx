@@ -84,7 +84,7 @@ export const LiquidGlassSurface: React.FC<LiquidGlassSurfaceProps> = ({
                     locations={[0, 0.55, 1]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFillObject}
+                    style={StyleSheet.absoluteFill}
                 />
                 <View
                     pointerEvents="none"

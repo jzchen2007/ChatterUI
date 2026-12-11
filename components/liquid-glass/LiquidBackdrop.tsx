@@ -9,7 +9,7 @@ export const LiquidBackdrop: React.FC = () => {
     const isDark = color.mode === 'dark'
 
     return (
-        <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <LinearGradient
                 colors={
                     isDark
@@ -18,7 +18,7 @@ export const LiquidBackdrop: React.FC = () => {
                 }
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
-                style={StyleSheet.absoluteFillObject}
+                style={StyleSheet.absoluteFill}
             />
             <LinearGradient
                 colors={
